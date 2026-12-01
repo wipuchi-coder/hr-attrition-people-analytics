@@ -1,10 +1,12 @@
-# HR Employee Attrition & Compensation Equity Analytics
+> 🌐 **Idioma / Language:** [🇪🇸 Español](README.md) | [🇺🇸 English](README.en.md)
 
-A PostgreSQL 16 portfolio project inspired by the public [IBM HR Analytics Employee Attrition dataset](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset). It examines internal pay position, employee exits, and scenario-based replacement costs across departments and roles. The reproducible demo uses 60,000 synthetic employee records generated with seed 42.
+# Análisis de rotación de personal y equidad salarial
 
-## Business problem and architecture
+Un proyecto de portafolio en PostgreSQL 16 inspirado en el [conjunto de datos público de rotación de personal de IBM HR Analytics](https://www.kaggle.com/datasets/pavansubhasht/ibm-hr-analytics-attrition-dataset). Examina la posición salarial interna, las salidas de los empleados y los costos de reemplazo basados ​​en escenarios en todos los departamentos y funciones. La demostración reproducible utiliza 60,000 registros de empleados sintéticos generados con la semilla 42.
 
-People analytics teams need to separate headcount, rates and financial exposure when deciding where to investigate retention issues. The Python loader writes a flat CSV or seeded simulation to four relational tables in one COPY transaction. Staging cleans role and profile text, defines tenure and age bands, annualizes compensation, and applies a transparent replacement-cost multiplier. Analytical views expose one fact row per employee with an evaluation snapshot.
+## Problema empresarial y arquitectura.
+
+Los equipos de análisis de personas necesitan distinguir el número de empleados, las tasas y la exposición financiera a la hora de decidir dónde investigar los problemas de retención. El cargador Python escribe un CSV plano o una simulación inicializada en cuatro tablas relacionales en una transacción COPY. La capa de preparación limpia el texto del rol y del perfil, define la antigüedad y los rangos de edad, anualiza la compensación y aplica un multiplicador de costo de reemplazo transparente. Las vistas analíticas exponen una fila de hechos por empleado con una evaluación de referencia.
 
 ```mermaid
 erDiagram
@@ -58,53 +60,53 @@ erDiagram
     }
 ```
 
-The diagram shows logical keys for the analytical views. Physical constraints live in the [relational model](docs/erd.md). In BI, use the fact's department and role keys for their respective dimensions. Annual compensation is monthly income times 12. Estimated replacement cost uses 0.5× annual compensation at level 1, 1.0× at levels 2–3, and 1.5× at levels 4–5. Attrition cost applies that estimate to exits only. It is not a recorded expense.
+El diagrama muestra claves lógicas para las vistas analíticas. Las restricciones físicas están definidas en el [modelo relacional](docs/erd.md). En BI, utilice las claves de departamento y puesto de la tabla de hechos para sus respectivas dimensiones. La compensación anual es el ingreso mensual multiplicado por 12. El costo de reemplazo estimado utiliza 0,5 veces la remuneración anual en el nivel 1, 1,0 veces en los niveles 2–3 y 1,5 veces en los niveles 4–5. El costo de rotación aplica esa estimación solo a las salidas. No es un gasto registrado.
 
-## Data reconciliation
+## Conciliación de datos
 
-| PostgreSQL control | Verified result |
+|Control PostgreSQL|Resultado verificado|
 | --- | ---: |
-| Departments / role-level combinations | 4 / 18 |
-| Employees / evaluations | 60,000 / 60,000 |
-| Fact rows before and after dimension joins | 60,000 / 60,000 |
-| Duplicate employees or missing dimensions | 0 |
-| Monthly income, staging and fact | 385,348,665.65 each |
-| Annualized compensation, staging and fact | 4,624,183,987.80 each |
-| Estimated attrition cost, staging and fact | 674,949,682.74 each |
-| Exits | 9,741 (16.24%) |
+|Combinaciones de departamentos/niveles de roles| 4 / 18 |
+|Empleados / evaluaciones| 60,000 / 60,000 |
+|Filas de hechos antes y después de la unión de dimensiones| 60,000 / 60,000 |
+|Empleados duplicados o dimensiones faltantes| 0 |
+|Ingresos mensuales en preparación y tabla de hechos|385,348,665.65 cada uno|
+|Compensación anualizada en preparación y tabla de hechos|4,624,183,987.80 cada uno|
+|Costo estimado de rotación en preparación y tabla de hechos|674,949,682.74 cada uno|
+|Salidas| 9,741 (16.24%) |
 
-Monetary results use the simulation's reporting units. The [load](sql/checks/02_mock_counts.sql) and [dimensional](sql/checks/03_reconciliation.sql) checks raise a PostgreSQL exception on a failed control.
+Los resultados monetarios utilizan las unidades de informes de la simulación. Las comprobaciones [carga](sql/checks/02_mock_counts.sql) y [dimensional](sql/checks/03_reconciliation.sql) generan una excepción PostgreSQL en un control fallido.
 
-## Key findings
+## Hallazgos clave
 
-| Analysis | Observed result from the simulation |
+|Análisis|Resultado observado en la simulación|
 | --- | --- |
-| Q1 · Internal pay position | Lower-quartile pay within role corresponded to 17.50% attrition versus 15.81% elsewhere. |
-| Q2 · Overtime and promotion | At 4+ years since promotion, attrition was 27.44% with overtime versus 17.13% without it. |
-| Q3 · Department cost | R&D had the highest estimated replacement cost, 206,510,436.78 across 3,310 exits. |
-| Q4 · Role ranking | HR Specialist level 1 led its department at 17.55% attrition. Level 2 had a higher estimated replacement cost of 55,659,402.72. |
-| Q5 · Tenure survival | The snapshot estimate was 88.44% at year 5 and 78.72% at year 10. |
-| Q6 · Satisfaction and balance | The lowest satisfaction quartile had 19.24% attrition versus 14.27% in the highest. |
-| Q7 · Cost Pareto | 13 of 22 segments (59.09%) accounted for 80.91% of estimated cost. |
-| Q8 · Risk scoring | The highest-scored decile captured 17.22% of exits and had a 27.95% attrition rate. |
+| Q1 · Posición salarial interna | El cuartil salarial inferior dentro de cada puesto registró 17.50% de rotación frente a 15.81% en el resto. |
+| Q2 · Horas extras y ascensos | Con cuatro o más años desde el último ascenso, la rotación fue 27.44% con horas extras frente a 17.13% sin ellas. |
+| Q3 · Costo por departamento | I+D registró el mayor costo estimado de reemplazo, 206,510,436.78 en 3,310 salidas. |
+| Q4 · Clasificación de puestos | Especialista de Recursos Humanos, nivel 1, lideró su departamento con 17.55% de rotación. El nivel 2 tuvo un costo estimado mayor, de 55,659,402.72. |
+| Q5 · Supervivencia según antigüedad | La retención estimada fue 88.44% en el año 5 y 78.72% en el año 10. |
+|Q6 · Satisfacción y equilibrio|El cuartil de satisfacción más bajo tuvo un 19.24% de rotación frente al 14.27% en el más alto.|
+| Q7 · Pareto de costos | 13 de 22 segmentos (59.09%) concentraron 80.91% del costo estimado. |
+| Q8 · Puntuación de riesgo | El decil superior capturó 17.22% de las salidas y registró 27.95% de rotación. |
 
-See [the eight measured outputs](docs/insights_summary.md) and [query definitions](sql/04_business_queries.sql). Peer pay rank does not establish discrimination or cause. The survival estimate treats observed tenure as elapsed time to exit or censoring, and the risk score is evaluated in-sample. These synthetic results support portfolio analysis and do not validate employment decisions.
+Consulte [las ocho salidas medidas](docs/insights_summary.md) y [definiciones de consulta](sql/04_business_queries.sql). El rango de pago entre pares no establece discriminación ni causa. La estimación de supervivencia trata la permanencia observada como el tiempo transcurrido hasta la salida o la censura, y la puntuación de riesgo se evalúa dentro de la muestra. Estos resultados sintéticos respaldan el análisis de cartera y no validan las decisiones laborales.
 
-## SQL performance tuning
+## Ajuste de rendimiento SQL
 
-The eight-query survey selected Q1, Q8 and Q4. The table reports medians of three measured runs per phase after one warm-up on PostgreSQL 16.16.
+La evaluación inicial de ocho consultas seleccionó Q1, Q8 y Q4. La tabla presenta la mediana de tres ejecuciones medidas por fase después de un calentamiento en PostgreSQL 16.16.
 
-| Query | Baseline | Original + indexes | Rewrite + indexes | Reduction |
+|Consulta|Base|Consulta original + índices|Consulta reescrita + índices|Reducción|
 | --- | ---: | ---: | ---: | ---: |
-| Q1 · Pay position | 348.825 ms | 302.664 ms | 285.880 ms | 18.04% |
-| Q4 · Role ranking | 163.650 ms | 173.712 ms | 40.748 ms | 75.10% |
-| Q8 · Exit risk | 230.124 ms | 219.617 ms | 181.773 ms | 21.01% |
+|Q1 · Posición salarial| 348.825 ms | 302.664 ms | 285.880 ms | 18.04% |
+|Q4 · Clasificación de roles| 163.650 ms | 173.712 ms | 40.748 ms | 75.10% |
+|Q8 · Riesgo de salida| 230.124 ms | 219.617 ms | 181.773 ms | 21.01% |
 
-Broad queries retained sequential scans of both employee and evaluation tables. Indexes alone left the original plans and buffer counts unchanged. The rewrites removed redundant reads; Q4 also moved the dimension joins after role aggregation. The benchmark recorded zero shared blocks read on a warm cache. A separate selective probe used the partial employee index and covering evaluation index with zero heap fetches. The [benchmark script](sql/05_performance.sql) records actual buffers and checks equivalent results with two-way `EXCEPT ALL`. It recreates only its own three indexes on the local demo.
+Las consultas amplias retuvieron escaneos secuenciales de las tablas de evaluación y de empleados. Los índices por sí solos dejaron sin cambios los planes originales y los recuentos de búferes. Las reescrituras eliminaron lecturas redundantes; Q4 también movió las uniones de dimensiones después de la agregación de roles. El benchmark registró cero bloques compartidos leídos en un caché precalentada. Una consulta selectiva separada utilizó el índice parcial de empleados y el índice de cobertura de evaluaciones con cero accesos a la tabla. El [script de referencia](sql/05_performance.sql) registra los búferes reales y verifica resultados equivalentes con `EXCEPT ALL` bidireccional. Recrea sólo sus propios tres índices en la demostración local.
 
-## Quickstart (3 commands)
+## Inicio rápido (3 comandos)
 
-Use Docker Compose v2 and Python 3 with venv on Linux, macOS, or WSL. Run from the repository root with a fresh project volume:
+Utilice Docker Compose v2 y Python 3 con venv en Linux, macOS o WSL. Ejecute desde la raíz del repositorio con un volumen de proyecto nuevo:
 
 ```sh
 docker compose up -d --wait
@@ -112,9 +114,9 @@ sh scripts/bootstrap.sh
 docker compose exec -T db psql -X -U people -d people -v ON_ERROR_STOP=1 -f - < sql/04_business_queries.sql
 ```
 
-Bootstrap installs psycopg, applies the schema, loads mock data, and creates staging and analytics views. PostgreSQL binds to `127.0.0.1:5436`. Export `POSTGRES_PORT` and `POSTGRES_PASSWORD` if you override the defaults. `docker compose down` stops the service and preserves the named volume.
+Bootstrap instala psycopg, aplica el esquema, carga datos simulados y crea vistas de preparación y análisis. PostgreSQL escucha en `127.0.0.1:5436`. Exporte `POSTGRES_PORT` y `POSTGRES_PASSWORD` si anula los valores predeterminados. `docker compose down` detiene el servicio y conserva el volumen nombrado.
 
-To run the demo controls and benchmark:
+Para ejecutar los controles de demostración y el benchmark:
 
 ```sh
 for file in sql/checks/02_mock_counts.sql sql/checks/03_reconciliation.sql sql/05_performance.sql; do
@@ -122,6 +124,6 @@ for file in sql/checks/02_mock_counts.sql sql/checks/03_reconciliation.sql sql/0
 done
 ```
 
-### Import the public CSV
+### Importar el archivo CSV público
 
-Apply the schema on a fresh database and install `requirements.txt`. Place the UTF-8 IBM-style CSV in `data/raw/`, then run `python scripts/load_data.py --csv` or pass a path with `--csv PATH`. The importer uses the public headers, derives role-level bands from observed minimum and maximum income, and derives missing hire dates from completed tenure and the reference date. Those bands are sample bounds rather than employer policy. The optional ISO date columns `HireDate` and `AttritionDate` retain dates when supplied. Use `--snapshot-date YYYY-MM-DD` to set the reference date for imputation. Apply staging and dimensional SQL after the import. Raw records are excluded from Git.
+Aplique el esquema en una base de datos nueva e instale `requirements.txt`. Coloque el CSV estilo UTF-8 IBM en `data/raw/`, luego ejecute `python scripts/load_data.py --csv` o pase una ruta con `--csv PATH`. El importador utiliza los encabezados públicos, deriva bandas de niveles de roles a partir de los ingresos mínimos y máximos observados y deriva las fechas de contratación faltantes de la antigüedad completa y la fecha de referencia. Esas bandas son límites de muestra más que una política del empleador. Las columnas de fecha ISO opcionales `HireDate` y `AttritionDate` conservan las fechas cuando se suministran. Utilice `--snapshot-date YYYY-MM-DD` para establecer la fecha de referencia para la imputación. Aplique después los scripts SQL de preparación y del modelo dimensional después de la importación. Los registros originales están excluidos de Git.

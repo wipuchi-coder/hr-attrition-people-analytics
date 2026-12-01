@@ -1,4 +1,4 @@
-# Source relational model
+# Modelo relacional de origen
 
 ```mermaid
 erDiagram
@@ -45,4 +45,4 @@ erDiagram
     }
 ```
 
-The role business key is the combination of department, role name and job level. Evaluation snapshots are optional in the source schema and present for every employee in the demo.
+La clave empresarial del rol es la combinación de departamento, nombre del rol y nivel de trabajo. Las instantáneas de evaluación son opcionales en el esquema de origen y están presentes para todos los empleados en la demostración.

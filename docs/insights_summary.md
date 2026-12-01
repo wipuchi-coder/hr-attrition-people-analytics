@@ -1,20 +1,20 @@
-# People analytics findings from the synthetic snapshot
+# Hallazgos del análisis de personas a partir de la instantánea sintética
 
-PostgreSQL 16.16, seed 42, 60,000 employee records, 9,741 exits. Amounts are in the demo's reporting units. Replacement cost is a scenario estimate based on annualized pay and job level. This simulation does not measure IBM's workforce.
+PostgreSQL 16.16, semilla 42, 60,000 registros de empleados, 9,741 salidas. Los montos están en las unidades monetarias de la demostración. El costo de reemplazo es una estimación basada en un escenario basada en el salario anualizado y el nivel de trabajo. Esta simulación no mide la fuerza laboral de IBM.
 
-| Query | Measured output | Interpretation |
+|Consulta|Salida medida|Interpretación|
 | --- | --- | --- |
-| Q1 · Internal pay position | Within-role lower-quartile employees had 17.50% attrition (15,004 employees), versus 15.81% among the remaining 44,996. | A peer pay rank is a descriptive flag. It does not establish pay inequity or a causal pay effect. |
-| Q2 · Overtime and stagnation | With at least four years since promotion, overtime employees had 27.44% attrition (1,474 of 5,372), compared with 17.13% without overtime. | Compare exposed populations within a tier. The generator associates overtime and stagnation with exit risk. |
-| Q3 · Department cost | R&D had estimated replacement cost of 206,510,436.78, the largest department subtotal, with 3,310 exits. Organization cost was 674,949,682.74. | Larger headcount, more exits and higher pay can each raise estimated cost. |
-| Q4 · Priority roles | HR Specialist level 1 was first in Human Resources at 17.55% attrition (986 of 5,618) and estimated cost of 22,942,931.70. Level 2 was second at 17.48% with higher cost of 55,659,402.72. | Ranking gives exit rate priority and breaks ties by cost. |
-| Q5 · Tenure survival | Estimated retention was 88.44% at year 5 and 78.72% at year 10 (14,485 at risk). Year zero includes 1,269 exits and starts at 97.89%. | The approximation assigns exits and right-censoring at whole observed years. It does not track a real hiring cohort through time. |
-| Q6 · Satisfaction matrix | Attrition was 19.24% in the lowest composite quartile and 14.27% in the highest, with 15,000 employees in each. | Each quartile has a work life balance breakdown. Tied composite scores can span quartiles. |
-| Q7 · Cost Pareto | 13 of 22 segments (59.09%) accounted for 80.91% of cost. The largest was R&D Research Scientist without overtime, at 63,496,253.58. | Segments pool job levels by normalized role title. The threshold-crossing segment is included. |
-| Q8 · Exit-risk score | The top decile contained 1,677 observed exits among 6,000 employees, for 27.95% attrition and 17.22% capture of all exits. | The score excludes the outcome and demographic inputs. Its performance is in-sample on synthetic data and does not validate individual employment decisions. |
+| Q1 · Posición salarial interna | El cuartil salarial inferior dentro de cada puesto registró 17.50% de rotación (15,004 empleados), frente a 15.81% entre los otros 44,996. | Es una señal descriptiva. No demuestra inequidad salarial ni causalidad. |
+|Q2 · Horas extras y estancamiento|Con al menos cuatro años desde la promoción, los empleados que realizaron horas extras tuvieron un 27.44% de rotación (1,474 de 5,372), en comparación con el 17.13% sin horas extras.|La comparación considera poblaciones expuestas dentro de un nivel. El generador asocia horas extras y estancamiento con riesgo de salida.|
+| Q3 · Costo por departamento | I+D registró el mayor subtotal de costo estimado de reemplazo, 206,510,436.78, con 3,310 salidas. El costo total de la organización fue 674,949,682.74. | Una plantilla mayor, más salidas y salarios más altos pueden elevar el costo estimado. |
+| Q4 · Puestos prioritarios | Especialista de Recursos Humanos, nivel 1, lideró su departamento con 17.55% de rotación (986 de 5,618) y un costo estimado de 22,942,931.70. El nivel 2 fue segundo con 17.48% y un costo mayor, 55,659,402.72. | La clasificación prioriza la tasa de salida y usa el costo para desempatar. |
+| Q5 · Supervivencia según antigüedad | La retención estimada fue 88.44% en el año 5 y 78.72% en el año 10 (14,485 personas en riesgo). El año cero incluye 1,269 salidas y comienza en 97.89%. | La aproximación asigna salidas y censura por la derecha a años completos de antigüedad observada. No sigue una cohorte real de contratación. |
+| Q6 · Satisfacción y equilibrio | La rotación fue 19.24% en el cuartil de satisfacción más bajo y 14.27% en el más alto, con 15,000 empleados por cuartil. | Cada cuartil se desglosa por equilibrio entre vida laboral y personal. Las puntuaciones empatadas pueden caer en cuartiles distintos. |
+| Q7 · Pareto de costos | 13 de 22 segmentos (59.09%) concentraron 80.91% del costo. El mayor fue el de científicos de investigación de I+D sin horas extras, con 63,496,253.58. | Los segmentos agrupan niveles por nombre de puesto normalizado. Se incluye el segmento que supera el umbral. |
+| Q8 · Riesgo de salida | El decil superior incluyó 1,677 salidas entre 6,000 empleados: 27.95% de rotación y 17.22% de captura de todas las salidas. | La puntuación excluye el resultado y los datos demográficos. Su rendimiento procede de la misma muestra sintética y no valida decisiones laborales individuales. |
 
-## Cross-checks
+## Verificaciones cruzadas
 
-- Q1 returned 60,000 distinct employees and reconciled monthly income to **385,348,665.65**. Annualized compensation was **4,624,183,987.80**.
-- Q2, Q3 and Q7 reconciled to **674,949,682.74** in estimated cost. Q1, Q2, Q3, Q5, the Q6 marginal rows and Q8 reconciled to **9,741 exits**.
-- The survival estimate was non-increasing. Each Q6 quartile subtotal had 15,000 employees. Q8 produced ten deciles of 6,000 with scores between zero and 100.
+- Q1 devolvió 60,000 empleados distintos y concilió los ingresos mensuales a **385,348,665.65**. La remuneración anualizada fue de **4,624,183,987.80**.
+- Q2, Q3 y Q7 conciliaron **674,949,682.74** en el coste estimado. Q1, Q2, Q3, Q5, las filas marginales de Q6 y Q8 conciliaron **9,741 salidas**.
+- La estimación de supervivencia no fue creciente. Cada subtotal del cuartil Q6 tenía 15,000 empleados. Q8 produjo diez deciles de 6,000 con puntuaciones entre cero y 100.
